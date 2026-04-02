@@ -6,8 +6,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "menus")
 @Getter
@@ -28,5 +26,16 @@ public class Menu extends Base {
 
     @Column(name = "is_available", nullable = false)
     private boolean isAvailable;
+
+    private Menu(String name, String description, int price) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.isAvailable = true;
+    }
+
+    public static Menu create(String name, String description, int price) {
+        return new Menu(name, description, price);
+    }
 
 }

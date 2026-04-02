@@ -19,4 +19,11 @@ public class User extends Base {
     @Column(name = "user_key", nullable = false, unique = true, length = 100)
     private String userKey;
 
+    private User(String userKey) {
+        this.userKey = userKey;
+    }
+
+    public static User create(String userKey) {
+        return new User(userKey);
+    }
 }

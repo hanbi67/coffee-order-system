@@ -29,4 +29,19 @@ public class PointTransaction extends Base {
 
     @Column(name = "description", length = 255)
     private String description;
+
+    private PointTransaction(Long accountId, int amount, TransactionType type, String description) {
+        this.accountId = accountId;
+        this.amount = amount;
+        this.type = type;
+        this.description = description;
+    }
+
+    public static PointTransaction charge(Long accountId, int amount) {
+        return new PointTransaction(accountId, amount, TransactionType.CHARGE, "포인트 충전");
+    }
+
+    public static PointTransaction deduct(Long accountId, int amount, String menuName) {
+        return new PointTransaction(accountId, amount, TransactionType.DEDUCT, menuName + " 주문 결제");
+    }
 }
