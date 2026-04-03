@@ -1,6 +1,8 @@
 package com.example.coffeeorder.domain.point.entity;
 
 import com.example.coffeeorder.common.entity.Base;
+import com.example.coffeeorder.common.exception.ErrorEnum;
+import com.example.coffeeorder.common.exception.ServiceException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -29,5 +31,13 @@ public class PointAccount extends Base {
 
     public static PointAccount create(Long userId) {
         return new PointAccount(userId);
+    }
+
+    // 포인트 충전
+    public void charge(int amount) {
+        if (amount <= 0) {
+            throw new ServiceException(ErrorEnum.ERR_POINT_INVALID_CHARGE_AMOUNT);
+        }
+        this.balance += amount;
     }
 }

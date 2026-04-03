@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByUserKey(String userKey);
+
+    Optional<User> findByUserKey(String userKey);
 }
