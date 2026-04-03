@@ -1,0 +1,19 @@
+package com.example.coffeeorder.common.consts;
+
+public final class ErrorMessage {
+
+    private ErrorMessage() {}
+
+    // User
+    public static final String MSG_USER_NOT_FOUND = "존재하지 않는 사용자입니다";
+    public static final String MSG_USER_DUPLICATE_KEY = "이미 존재하는 사용자 식별값입니다";
+
+    // Menu
+    public static final String MSG_MENU_NOT_FOUND = "존재하지 않는 메뉴입니다";
+    public static final String MSG_MENU_NOT_AVAILABLE = "현재 주문할 수 없는 메뉴입니다";
+    public static final String MSG_MENU_DUPLICATE_NAME = "이미 존재하는 메뉴 이름입니다";
+
+    // Common
+    public static final String MSG_INVALID_INPUT_VALUE = "잘못된 입력값입니다";
+    public static final String MSG_INTERNAL_SERVER_ERROR = "서버 내부 오류가 발생했습니다";
+}
