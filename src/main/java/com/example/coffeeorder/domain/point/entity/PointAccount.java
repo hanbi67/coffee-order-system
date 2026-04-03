@@ -24,6 +24,11 @@ public class PointAccount extends Base {
     @Column(name = "balance", nullable = false)
     private int balance;
 
+    // 낙관적 락 구현을 위한 필드 추가
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     private PointAccount(Long userId) {
         this.userId = userId;
         this.balance = 0;
