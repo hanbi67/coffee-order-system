@@ -4,6 +4,7 @@ import com.example.coffeeorder.domain.menu.entity.Menu;
 import com.example.coffeeorder.domain.menu.enums.MenuCategory;
 import com.example.coffeeorder.domain.menu.repository.MenuRepository;
 import com.example.coffeeorder.domain.order.dto.CreateOrderRequest;
+import com.example.coffeeorder.domain.order.dto.CreateOrderResponse;
 import com.example.coffeeorder.domain.order.repository.OrderRepository;
 import com.example.coffeeorder.domain.point.entity.PointAccount;
 import com.example.coffeeorder.domain.point.repository.PointAccountRepository;
@@ -142,6 +143,37 @@ class OrderServiceTest {
 
         // 저장된 주문 수 == 성공 횟수
         assertThat(orderRepository.count()).isEqualTo(successCount.get());
+    }
+
+    @Test
+    @DisplayName("주문 성공 - 포인트가 메뉴 가격만큼 차감")
+    void order_success_point_deducted() {
+        // given
+        CreateOrderRequest request = new CreateOrderRequest("test_user", savedMenu.getId());
+
+        // when
+        CreateOrderResponse response = orderService.createOrder(request);
+
+        // then
+        assertThat(response.getAmount()).isEqualTo(MENU_PRICE);
+        assertThat(response.getMenuName()).isEqualTo("아메리카노");
+        assertThat(response.getStatus()).isEqualTo("COMPLETED");
+
+        PointAccount result = pointAccountRepository.findByUserId(savedUser.getId()).orElseThrow();
+        assertThat(result.getBalance()).isEqualTo(INITIAL_BALANCE - MENU_PRICE);
+    }
+
+    @Test
+    @DisplayName("주문 성공 - 포인트 차감 이력 기록")
+    void order_success_transaction_logged() {
+        // given
+        CreateOrderRequest request = new CreateOrderRequest("test_user", savedMenu.getId());
+
+        // when
+        orderService.createOrder(request);
+
+        // then
+        assertThat(pointTransactionRepository.count()).isEqualTo(1);
     }
 
 }
