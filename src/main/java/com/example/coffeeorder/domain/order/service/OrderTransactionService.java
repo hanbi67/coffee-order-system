@@ -12,12 +12,14 @@ import com.example.coffeeorder.domain.point.entity.PointAccount;
 import com.example.coffeeorder.domain.point.entity.PointTransaction;
 import com.example.coffeeorder.domain.point.repository.PointAccountRepository;
 import com.example.coffeeorder.domain.point.repository.PointTransactionRepository;
+import com.example.coffeeorder.domain.ranking.service.RankingService;
 import com.example.coffeeorder.domain.user.entity.User;
 import com.example.coffeeorder.domain.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,7 @@ public class OrderTransactionService {
     private final OrderRepository orderRepository;
     private final PointAccountRepository pointAccountRepository;
     private final PointTransactionRepository pointTransactionRepository;
+    private final RankingService rankingService;
 
     @Transactional
     public CreateOrderResponse createOrder(CreateOrderRequest request) {
@@ -63,6 +66,9 @@ public class OrderTransactionService {
 
         log.info("[Order] 주문 완료 - userKey={}, menuId={}, amount={}",
                 request.getUserKey(), menu.getId(), menu.getPrice());
+
+        // 인기 메뉴 랭킹 점수 증가
+        rankingService.incrementMenuScore(menu.getId());
 
         return CreateOrderResponse.of(order, request.getUserKey(), menu.getName());
     }
