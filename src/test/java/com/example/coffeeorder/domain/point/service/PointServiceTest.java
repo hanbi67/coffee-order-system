@@ -1,6 +1,9 @@
 package com.example.coffeeorder.domain.point.service;
 
+import com.example.coffeeorder.common.exception.ErrorEnum;
+import com.example.coffeeorder.common.exception.ServiceException;
 import com.example.coffeeorder.domain.point.dto.ChargePointRequest;
+import com.example.coffeeorder.domain.point.dto.ChargePointResponse;
 import com.example.coffeeorder.domain.point.entity.PointAccount;
 import com.example.coffeeorder.domain.point.repository.PointAccountRepository;
 import com.example.coffeeorder.domain.point.repository.PointTransactionRepository;
@@ -17,6 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 @SpringBootTest
@@ -134,6 +138,34 @@ class PointServiceTest {
 
         // then - 이력도 정확히 5건 기록되어야 함
         assertThat(pointTransactionRepository.count()).isEqualTo(threadCount);
+    }
+
+    @Test
+    @DisplayName("포인트 충전 성공 - 잔액이 충전 금액만큼 증가")
+    void charge_success() {
+        // given
+        ChargePointRequest request = new ChargePointRequest("test_user", 10000);
+
+        // when
+        ChargePointResponse response = pointService.charge(request);
+
+        // then
+        assertThat(response.getBalance()).isEqualTo(10000);
+        assertThat(response.getCharged()).isEqualTo(10000);
+        assertThat(response.getUserKey()).isEqualTo("test_user");
+    }
+
+    @Test
+    @DisplayName("포인트 충전 성공 - 충전 이력 기록")
+    void charge_success_transaction_logged() {
+        // given
+        ChargePointRequest request = new ChargePointRequest("test_user", 5000);
+
+        // when
+        pointService.charge(request);
+
+        // then
+        assertThat(pointTransactionRepository.count()).isEqualTo(1);
     }
 
 }
