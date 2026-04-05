@@ -7,6 +7,7 @@ import com.example.coffeeorder.domain.menu.repository.MenuRepository;
 import com.example.coffeeorder.domain.order.dto.CreateOrderRequest;
 import com.example.coffeeorder.domain.order.dto.CreateOrderResponse;
 import com.example.coffeeorder.domain.order.entity.Order;
+import com.example.coffeeorder.domain.order.event.OrderCompletedEvent;
 import com.example.coffeeorder.domain.order.repository.OrderRepository;
 import com.example.coffeeorder.domain.point.entity.PointAccount;
 import com.example.coffeeorder.domain.point.entity.PointTransaction;
@@ -19,7 +20,7 @@ import com.example.coffeeorder.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,7 @@ public class OrderTransactionService {
     private final PointAccountRepository pointAccountRepository;
     private final PointTransactionRepository pointTransactionRepository;
     private final RankingService rankingService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public CreateOrderResponse createOrder(CreateOrderRequest request) {
@@ -69,6 +71,11 @@ public class OrderTransactionService {
 
         // 인기 메뉴 랭킹 점수 증가
         rankingService.incrementMenuScore(menu.getId());
+
+        // 주문 완료 이벤트 발행 (주문 내역 비동기 데이터 플랫폼 전송)
+        eventPublisher.publishEvent(
+                OrderCompletedEvent.of(request.getUserKey(), menu.getId(), menu.getPrice())
+        );
 
         return CreateOrderResponse.of(order, request.getUserKey(), menu.getName());
     }
