@@ -2,7 +2,7 @@ package com.example.coffeeorder.domain.ranking.service;
 
 import com.example.coffeeorder.domain.menu.entity.Menu;
 import com.example.coffeeorder.domain.menu.repository.MenuRepository;
-import com.example.coffeeorder.domain.ranking.dto.PopularMenuResponse;
+import com.example.coffeeorder.domain.ranking.dto.SearchPopularMenuResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -70,7 +70,7 @@ public class RankingService {
     /**
      * 최근 7일간 인기 메뉴 상위 3개 조회
      */
-    public List<PopularMenuResponse> getPopularMenus() {
+    public List<SearchPopularMenuResponse> getPopularMenus() {
         // 최근 7일 키 목록 생성
         List<String> keys = getLast7DaysKeys(LocalDate.now());
 
@@ -101,7 +101,7 @@ public class RankingService {
         }
 
         // menuId로 메뉴 이름 조회 후 응답
-        List<PopularMenuResponse> response = new ArrayList<>();
+        List<SearchPopularMenuResponse> response = new ArrayList<>();
         int rank = 1;
 
         for (ZSetOperations.TypedTuple<String> tuple : result) {
@@ -112,7 +112,7 @@ public class RankingService {
                     .map(Menu::getName)
                     .orElse("알 수 없는 메뉴");
 
-            response.add(PopularMenuResponse.of(menuId, menuName, orderCount, rank));
+            response.add(SearchPopularMenuResponse.of(menuId, menuName, orderCount, rank));
             rank++;
         }
 
