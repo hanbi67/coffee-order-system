@@ -21,6 +21,10 @@ public final class ErrorMessage {
     // Order
     public static final String MSG_ORDER_NOT_FOUND = "존재하지 않는 주문입니다";
 
+    // Lock
+    public static final String MSG_LOCK_INTERRUPTED = "락을 얻는 도중 작업이 중단되었습니다";
+    public static final String MSG_LOCK_ACQUIRE_FAILED = "현재 요청이 많아 잠시 후 다시 시도해주세요";
+
     // Common
     public static final String MSG_INVALID_INPUT_VALUE = "잘못된 입력값입니다";
     public static final String MSG_INTERNAL_SERVER_ERROR = "서버 내부 오류가 발생했습니다";
