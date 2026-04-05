@@ -45,4 +45,12 @@ public class PointAccount extends Base {
         }
         this.balance += amount;
     }
+
+    // 포인트 차감
+    public void deduct(int amount) {
+        if (this.balance < amount) {
+            throw new ServiceException(ErrorEnum.ERR_POINT_INSUFFICIENT, this.balance, amount);
+        }
+        this.balance -= amount;
+    }
 }
